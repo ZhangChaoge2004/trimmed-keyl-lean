@@ -35,17 +35,17 @@ A sufficient copy budget is
 $$
 N\ge256\left[
 \frac{L}{\varepsilon^2}
-+\min\left\{\frac{\sqrt{rFL}}{\varepsilon},
-\left(\frac{FL}{\varepsilon^2}\right)^{2/3}\right\}
++\min\left(\frac{\sqrt{rFL}}{\varepsilon},
+\left(\frac{FL}{\varepsilon^2}\right)^{2/3}\right)
 \right],\qquad L=\ln(2M/\delta).
 $$
 
 For every such input and list, the record satisfies
 
 $$
-\Pr\left\{\max_{1\le j\le M}
+\Pr\left[\max_{1\le j\le M}
 \left|\mathrm{Tr}(\widehat\rho(Z)A_j)-\mathrm{Tr}(\rho A_j)\right|
-\le\varepsilon\right\}\ge1-\delta .
+\le\varepsilon\right]\ge1-\delta .
 $$
 
 Choosing a sufficient budget in advance can use the rank bound. Running the measurement at a given budget requires no rank information.
@@ -62,7 +62,7 @@ $$
 **2. Split the columns.** Use one-based indices and pad the diagram with zero rows. Discard exactly those columns taller than the cutoff. The two diagrams describe the retained and discarded columns, respectively.
 
 $$
-K=\min\{d,\lceil4e\sqrt N\rceil\},\quad
+K=\min(d,\lceil4e\sqrt N\rceil),\quad
 \lambda_{d+1}=0,\quad a=\lambda_{K+1},
 $$
 
