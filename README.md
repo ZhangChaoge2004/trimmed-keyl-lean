@@ -1,147 +1,97 @@
 # Trimmed Keyl in Lean 4
 
-**[Main theorem](Papers/TrimmedKeyl487/Upper.lean) · [Audit](Audit.lean) · [Reproduction](#reproduce-the-checks)**
+**[Full project (S272)](full/) · [Theorem index and reproduction](full/README.md) · [Earlier upper bound (C05)](#earlier-upper-bound-c05)**
 
-This repository formalizes the fixed-list upper bound in *Rank-Adaptive Coherent Classical Shadows via Trimmed Keyl Measurements* (manuscript v4, Theorem 1, “Rank-adaptive coherent shadows”). The Lean snapshot is C05. Its entry point is `TrimmedKeyl487.trimmedKeylUpper`.
+This repository contains complete Lean proofs of the **upper bound, matching lower bound on its stated domain, and balanced-reflection proposition** in *Rank-Adaptive Coherent Classical Shadows via Trimmed Keyl Measurements*. The table uses the numbering of manuscript v6.
 
-One collective measurement yields a single record that can answer a list of observables supplied later. The measurement uses only the dimension and the copy count. **The list must be fixed independently of the record.** The probability guarantee applies to all entries of that list together. It gives no guarantee for a list chosen by inspecting the record.
+| Result | What Lean proves | Start here |
+| --- | --- | --- |
+| Theorem 1 | One measurement depending only on dimension and copy count suffices. Two proofs give the same guarantee. | [RSK and Greene](full/Papers/TrimmedKeyl487/RSKTrimmedKeylUpper.lean#L8) · [Column deletion](full/Papers/TrimmedKeyl487/Upper.lean#L41) |
+| Theorem 2 | Every query-independent collective protocol needs the same order of copies in the lower-bound regime, even if it knows the rank bound. | [Lower bound](full/Papers/TrimmedKeyl487/Lower.lean#L25) · [Explicit constants](full/Papers/TrimmedKeyl487/Lower.lean#L10) |
+| Proposition 6 | For a balanced reflection, the full Trimmed Keyl record limits the probability of distinguishing the two eigenspaces. | [Reflection experiment](full/Papers/TrimmedKeyl487/ReflectionProposition.lean#L9) |
 
-## Upper bound
+## What is being estimated?
 
-For every dimension and copy count, the theorem constructs one POVM. Its classical record determines a Hermitian matrix with trace one. This matrix may have negative eigenvalues.
-
-Let the single-copy state, the measured input and the parameters satisfy
+The learner measures independent copies of one density matrix on a finite-dimensional complex Hilbert space. The joint input, rank promise and observable constraints are
 
 $$
-\rho\in\mathbb C^{d\times d},\quad \rho\succeq0,\quad \mathrm{Tr}(\rho)=1,\quad
+\rho\in\mathbb{C}^{d\times d},\quad \rho\succeq0,\quad \mathrm{Tr}(\rho)=1,\quad
 \mathrm{rank}(\rho)\le r,\quad \text{input}=\rho^{\otimes N},
 $$
 
 $$
-d,N,r,M\in\mathbb N,\quad d,N,M\ge1,\quad 1\le r\le d,\quad
-0<\varepsilon\le1,\quad 0<\delta<1,\quad F\ge0 .
+A_j=A_j^\dagger,\qquad \lVert A_j\rVert_{\mathrm{op}}\le1,\qquad
+\left\lVert A_j-\frac{\mathrm{Tr}(A_j)}{d}I_d\right\rVert_F^2\le F .
 $$
 
-Each Hermitian observable in the fixed list must satisfy
-
-$$
-A_{j,0}=A_j-\frac{\mathrm{Tr}(A_j)}{d}I_d,\qquad
-\lVert A_j\rVert_{\mathrm{op}}\le1,\qquad
-\lVert A_{j,0}\rVert_F^2\le F .
-$$
-
-A sufficient copy budget is
-
-$$
-N\ge256\left[
-\frac{L}{\varepsilon^2}
-+\min\left(\frac{\sqrt{rFL}}{\varepsilon},
-\left(\frac{FL}{\varepsilon^2}\right)^{2/3}\right)
-\right],\qquad L=\ln(2M/\delta).
-$$
-
-For every such input and list, the record satisfies
+The measurement precedes the queries. For **each fixed list independent of the record**, all answers for that list must be accurate together.
 
 $$
 \Pr\left[\max_{1\le j\le M}
-\left|\mathrm{Tr}(\widehat\rho(Z)A_j)-\mathrm{Tr}(\rho A_j)\right|
-\le\varepsilon\right]\ge1-\delta .
+\left|\widehat a_j-\mathrm{Tr}(\rho A_j)\right|\le\varepsilon\right]\ge1-\delta .
 $$
 
-Choosing a sufficient budget in advance can use the rank bound. Running the measurement at a given budget requires no rank information.
-
-## Six steps of Protocol 1
-
-**1. Measure the shape.** Apply the Schur transform to the copies. Measure the Young diagram and discard the multiplicity register. The remaining unnormalized block is the representation of the state multiplied by the multiplicity.
+Choosing queries by inspecting the record lies outside this guarantee. Throughout, the dimension, rank bound and list length are positive integers with the rank bound at most the dimension. Write
 
 $$
-\lambda\vdash N,\qquad f^\lambda=\dim\mathcal M_\lambda,\qquad
-\widetilde\rho_\lambda=f^\lambda\pi_\lambda(\rho).
+L=\ln(2M/\delta),\qquad
+T=\frac{L}{\varepsilon^2}+\min\left(
+\frac{\sqrt{rFL}}{\varepsilon},\left(\frac{FL}{\varepsilon^2}\right)^{2/3}\right).
 $$
 
-**2. Split the columns.** Use one-based indices and pad the diagram with zero rows. Discard exactly those columns taller than the cutoff. The two diagrams describe the retained and discarded columns, respectively.
+**Upper bound.** Trimmed Keyl measures the Schur label, removes columns taller than the cutoff, then measures the retained register. The record specifies a trace-one Hermitian matrix that may have negative eigenvalues. Its trace pairing with each observable gives the answer. The sufficient budget is
 
 $$
-K=\min(d,\lceil4e\sqrt N\rceil),\quad
-\lambda_{d+1}=0,\quad a=\lambda_{K+1},
+N\ge256T,\qquad F\ge0,\quad 0<\varepsilon\le1,\quad 0<\delta<1 .
+$$
+
+**Lower bound.** Theorem 2 is attributed to [Svetlichnyy](https://arxiv.org/abs/2610.18031v1) in the manuscript. The formal proof gives explicit universal constants. The matching claim is restricted to
+
+$$
+d\ge2,\quad 1\le F\le d,\quad 0<\varepsilon\le 1/1024,\quad 0<\delta\le1/3,\quad
+\ln(2M)\le d\min(r,F)/9 .
 $$
 
 $$
-\mu_i=\max(\lambda_i-a,0),\qquad \nu_i=\min(\lambda_i,a),\qquad J=\sum_{i=1}^d\nu_i.
+N\ge \frac{T}{10^{12}+10^{18}} .
 $$
 
-**3. Trim the register.** Move the short columns before the tall ones, preserving their relative order within each group. Restrict this permutation to obtain the Cartan isometry. Trace out the tall-column register after applying the isometry.
+**Balanced reflection.** Choose one of two complementary half-dimensional eigenspaces with equal probability and draw a Haar-random pure state there. For a positive number of copies, any randomized decision based on the full Trimmed Keyl record satisfies
 
 $$
-V:\mathcal H_\lambda\to\mathcal H_\mu\otimes\mathcal H_\nu,\qquad
-\widetilde\rho_\mu=\mathrm{Tr}_{\mathcal H_\nu}(V\widetilde\rho_\lambda V^\dagger).
+d=2s,\quad s\ge1,\qquad
+\Pr[\text{correct sign}]\le \frac12+\frac{N}{2\sqrt d}.
 $$
 
-**4. Measure the retained block.** Use the covariant Keyl POVM generated by the unit highest-weight vector, with density relative to normalized Haar measure. Store the shape and the unitary flag. For an empty retained diagram, take the identity flag.
+If the reflection is known before measurement, measuring its two projections distinguishes the signs perfectly with one copy. The displayed limit concerns this particular record.
 
-$$
-Q_\mu(U)=(\dim\mathcal H_\mu)\pi_\mu(U)v_\mu v_\mu^\dagger\pi_\mu(U)^\dagger,\qquad
-Z=(\lambda,U),\quad U\in U(d).
-$$
+## Check the complete project
 
-**5. Construct the report.** On every maximal interval of equal rows in the zero-padded retained diagram, use the following donation coefficients. The empty diagram yields the maximally mixed state.
-
-$$
-c_i=\mu_i+d+1-i_0-i_1\quad(i_0\le i\le i_1),\qquad
-\widehat\rho(Z)=\frac{1}{N}U\mathrm{diag}(c)U^\dagger+\frac{J}{Nd}I_d .
-$$
-
-**6. Answer all queries.** Use the same record for every entry.
-
-$$
-\widehat a_j=\mathrm{Tr}(\widehat\rho(Z)A_j),\qquad 1\le j\le M .
-$$
-
-## From v4 to C05
-
-| Manuscript v4 | Lean declaration or file |
-| --- | --- |
-| Protocol 1, steps 1–3 | [JointBlocks](Papers/TrimmedKeyl487/JointBlocks.lean), [cutoff](Papers/TrimmedKeyl487/Shape.lean), [trimmedCartan](Papers/TrimmedKeyl487/Core.lean) |
-| Protocol 1, step 4 and the Born rule for every measurable event | [trimmedPOVM and protocolBornReal](Papers/TrimmedKeyl487/Protocol.lean) |
-| Protocol 1, steps 5–6 | [donationEndpoints](Papers/TrimmedKeyl487/FlowReadout.lean), [reportMatrix](Papers/TrimmedKeyl487/Report.lean), [decoder and listJointMeasurable](Papers/TrimmedKeyl487/UpperAssembly.lean) |
-| Lemma 4, directional exponential moment for Hermitian contractions | [keylOperatorMGF](Papers/TrimmedKeyl487/KeylOperator.lean) |
-| Lemma 5, spectrum-uniform bound on discarded boxes | [shapeDecay](Papers/TrimmedKeyl487/ShapeDecay.lean), [discardedTail](Papers/TrimmedKeyl487/Upper.lean) |
-| Copy budget and simultaneous success | [rate](Papers/TrimmedKeyl487/UpperBudget.lean), [simultaneous](Papers/TrimmedKeyl487/Success.lean), [protocolAccuracy and trimmedKeylUpper](Papers/TrimmedKeyl487/Upper.lean) |
-
-The coefficient formula in `donationEndpoints` uses zero-based row indices. Lean fixes the measurement before the input and the record law before the list. The theorem allows any natural rank bound dominating the actual rank. The last example in [Audit.lean](Audit.lean) specializes it to the v4 domain and unfolds the budget. The random-list extension under conditional independence is outside the formal statement.
-
-First-column deletion and induction give the following bound for every nonnegative integer threshold, including zero.
-
-$$
-\Pr(J\ge v)\le 8^{-v}.
-$$
-
-The manuscript uses RSK and Greene's theorem. The formalization covers the upper bound and its required estimates. It does not certify the lower bound, the manuscript's RSK argument or the entire paper.
-
-## Reproduce the checks
-
-Use Git and elan with the [pinned toolchain](lean-toolchain) (Lean 4.34.0). The [manifest](lake-manifest.json) fixes all ten dependencies, including mathlib v4.34.0 and Lean-QIT v0.2.0. Start in a fresh checkout with a short path. Fetching dependencies and their caches may require network access. Run these commands from the repository root in a shell with GNU sha256sum.
+Use Git, elan and a short checkout path. Start at the repository root. The checksum command uses GNU sha256sum. The first build may need network access and substantial time for dependencies.
 
 ~~~sh
 sha256sum -c sources.sha256
+cd full
+lake build Papers.TrimmedKeyl487
+lake env leanchecker --verbose --fresh Papers.TrimmedKeyl487
+~~~
+
+The [aggregate module](full/Papers/TrimmedKeyl487.lean) imports all 978 proof modules directly or transitively. See the [theorem index](full/README.md) for the precise scope, axiom checks and proof differences. The proof snapshot was developed against v2. Its main results correspond to v6. This correspondence does not certify every sentence or every proof step of v6.
+
+## Earlier upper bound (C05)
+
+The original [v4 upper-bound documentation](https://github.com/ZhangChaoge2004/trimmed-keyl-lean/blob/af1c9b39c9c25164c62b77b1668134b24abc2430/README.md), including the six-step protocol, remains available at its fixed commit. The root [Upper.lean](Papers/TrimmedKeyl487/Upper.lean) and [Audit.lean](Audit.lean) still belong to C05. Running Lake at the repository root checks **only C05**. Run the following commands from the root to reproduce that earlier proof.
+
+~~~sh
 lake build Papers.TrimmedKeyl487.Upper
 lake env lean Audit.lean
 lake env leanchecker --verbose --fresh Papers.TrimmedKeyl487.Upper
 ~~~
 
-The checksum list covers every tracked file except itself. Git checks out text with LF endings. The Lake library includes all sibling modules under `Papers.TrimmedKeyl487` so the entry point builds from an empty project build directory.
+Keep the two Lake projects separate. They share module names. The root checksum list covers both projects and both READMEs, excluding itself.
 
-The release check uses isolated copies of the locked third-party dependencies and their local build caches. All 70 project modules build from source. A fresh network installation on a second machine is outside this check.
+## References
 
-The audit prints theorem types and transitive axioms, checks examples and writes `dependency_graph.jsonl` in the working directory. A repeat run replaces that generated file. Check for 703 distinct public theorems, zero unavailable declarations and only `propext`, `Classical.choice` and `Quot.sound` as axioms. The last command replays the imported environment with Lean's kernel. The audit and replay are separate checks.
+To identify the checked version, cite *Trimmed Keyl in Lean 4*, S272, and the Git commit used. Related sources include [Keyl's measurement](https://doi.org/10.1142/S0129055X06002565), [the donation coefficients](https://arxiv.org/abs/2510.07788v1), [the lower-bound problem](https://arxiv.org/abs/2610.18031v1) and [a related rank-one moment estimate](https://arxiv.org/abs/2611.13428v4).
 
-## Attribution and scope
-
-For this proof, cite *Trimmed Keyl in Lean 4*, C05, with the Git commit used. The mathematical reference is the v4 manuscript named above. The following references identify the measurement, estimator and related results discussed there.
-
-- Michael Keyl, [Quantum state estimation and large deviations](https://doi.org/10.1142/S0129055X06002565), covariant measurement.
-- Angelos Pelecanos, Jack Spilecki and John Wright, [The debiased Keyl's algorithm](https://arxiv.org/abs/2510.07788v1), donation coefficients.
-- Pavel Svetlichnyy, [Optimal lower bound on the sample complexity of coherent classical shadows for mixed states](https://arxiv.org/abs/2610.18031v1), problem setting.
-- Ron Rubin, [Sample complexity of learning fermionic and bosonic Gaussian states with single-copy and entangled measurements](https://arxiv.org/abs/2611.13428v4), related rank-one projector estimate in Theorem H.95.
-
-The project includes earlier proof modules in the `TKBounds` namespace. Lake obtains [mathlib](https://github.com/leanprover-community/mathlib4) and [Lean-QIT](https://github.com/QuAIR/Lean-QIT) separately. External packages retain their own licenses. This snapshot carries no project license.
+Lake obtains [mathlib](https://github.com/leanprover-community/mathlib4) and [Lean-QIT](https://github.com/QuAIR/Lean-QIT) separately. External packages retain their own licenses. This repository carries no project license.
